@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPL Auction System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background-color: #1a1a2e;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .login-section, .auction-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .auction-section {
+            display: none;
+        }
+        select, button {
+            padding: 10px 15px;
+            font-size: 16px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            margin-right: 10px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .player-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .player-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .stat-item {
+            background-color: #e9e9e9;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        .bid-history {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+        .bid-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .team-info {
+            background-color: #e6f7ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .next-players {
+            margin-top: 20px;
+        }
+        .next-player {
+            display: inline-block;
+            background-color: #f0f0f0;
+            padding: 5px 10px;
+            margin-right: 10px;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        .announcements {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fffacd;
+            border-radius: 5px;
+            border-left: 5px solid #ffd700;
+        }
+        .announcement-item {
+            padding: 10px;
+            font-weight: bold;
+            color: #d2691e;
+            animation: fadeIn 0.5s;
+        }
+        .team-player {
+            padding: 5px;
+            margin: 3px 0;
+            background-color: #e8f5e9;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>IPL Auction System</h1>
+            <p>Real-time player bidding simulation</p>
+        </header>
+
+        <div class="login-section" id="loginSection">
+            <h2>Team Login</h2>
+            <select id="teamSelect">
+                <option value="">Select your team</option>
+                <option value="Mumbai Indians">Mumbai Indians</option>
+                <option value="Chennai Super Kings">Chennai Super Kings</option>
+                <option value="Royal Challengers Bangalore">Royal Challengers Bangalore</option>
+                <option value="Kolkata Knight Riders">Kolkata Knight Riders</option>
+                <option value="Delhi Capitals">Delhi Capitals</option>
+                <option value="Punjab Kings">Punjab Kings</option>
+                <option value="Rajasthan Royals">Rajasthan Royals</option>
+                <option value="Sunrisers Hyderabad">Sunrisers Hyderabad</option>
+            </select>
+            <button id="loginBtn">Login</button>
+        </div>
+
+        <div class="auction-section" id="auctionSection">
+            <h2>Player Auction</h2>
+            
+            <div id="currentPlayer" class="player-card">
+                <h3 id="playerName">No player being auctioned</h3>
+                <div id="playerDetails"></div>
+                <div class="player-stats" id="playerStats"></div>
+                
+                <div class="current-bid">
+                    <h4>Current Bid: <span id="currentBid">₹0</span></h4>
+                    <h4>Leading: <span id="winningTeam">None</span></h4>
+                </div>
+                
+                <div class="actions">
+                    <button id="bidBtn" disabled>Bid </button>
+                    <button id="passBtn" disabled>Pass</button>
+                    <button id="startAuctionBtn">Start Auction</button>
+                </div>
+                
+                <div class="bid-history">
+                    <h4>Bid History</h4>
+                    <div id="bidHistory"></div>
+                </div>
+            </div>
+            
+            <div class="announcements">
+                <h4>Announcements</h4>
+                <div id="announcementDisplay" class="announcement-item">No announcements yet</div>
+            </div>
+            
+            <div class="team-info">
+                <h3>Team: <span id="teamNameDisplay"></span></h3>
+                <p>Budget: <span id="teamBudget">₹100,00,00,000</span></p>
+                <p>Players bought: <span id="teamPlayerCount">0</span></p>
+                <div id="playersList"></div>
+            </div>
+            
+            <div class="next-players">
+                <h4>Next Players:</h4>
+                <div id="nextPlayers"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // DOM elements
+        const loginSection = document.getElementById('loginSection');
+        const auctionSection = document.getElementById('auctionSection');
+        const teamSelect = document.getElementById('teamSelect');
+        const loginBtn = document.getElementById('loginBtn');
+        const bidBtn = document.getElementById('bidBtn');
+        const passBtn = document.getElementById('passBtn');
+        const startAuctionBtn = document.getElementById('startAuctionBtn');
+        const playerName = document.getElementById('playerName');
+        const playerDetails = document.getElementById('playerDetails');
+        const playerStats = document.getElementById('playerStats');
+        const currentBid = document.getElementById('currentBid');
+        const winningTeam = document.getElementById('winningTeam');
+        const bidHistory = document.getElementById('bidHistory');
+        const teamNameDisplay = document.getElementById('teamNameDisplay');
+        const teamBudget = document.getElementById('teamBudget');
+        const teamPlayerCount = document.getElementById('teamPlayerCount');
+        const playersList = document.getElementById('playersList');
+        const nextPlayers = document.getElementById('nextPlayers');
+        const announcementDisplay = document.getElementById('announcementDisplay');
+
+        // Global variables
+        let currentTeam = null;
+        let updateInterval = null;
+
+        // Format currency
+        function formatCurrency(amount) {
+            return '₹' + amount.toLocaleString('en-IN');
+        }
+
+        // Update auction status
+        function updateAuctionStatus() {
+            fetch('/auction/status')
+                .then(response => response.json())
+                .then(data => {
+                    // Update current player
+                    if (data.current_player) {
+                        playerName.textContent = data.current_player.name;
+                        playerDetails.innerHTML = `
+                            <p>Role: ${data.current_player.role} | Country: ${data.current_player.country}</p>
+                            <p>Base Price: ${formatCurrency(data.current_player.base_price)}</p>
+                        `;
+                        
+                        // Update stats
+                        playerStats.innerHTML = '';
+                        if (data.current_player.stats) {
+                            for (const [stat, value] of Object.entries(data.current_player.stats)) {
+                                const statElement = document.createElement('div');
+                                statElement.className = 'stat-item';
+                                statElement.textContent = `${stat.replace('_', ' ')}: ${value}`;
+                                playerStats.appendChild(statElement);
+                            }
+                        }
+                    } else {
+                        playerName.textContent = 'No player being auctioned';
+                        playerDetails.innerHTML = '';
+                        playerStats.innerHTML = '';
+                    }
+                    
+                    // Update bid info
+                    currentBid.textContent = formatCurrency(data.current_bid || 0);
+                    winningTeam.textContent = data.winning_team || 'None';
+                    
+                    // Update bid history
+                    bidHistory.innerHTML = '';
+                    if (data.bid_history && data.bid_history.length > 0) {
+                        data.bid_history.forEach(bid => {
+                            const bidElement = document.createElement('div');
+                            bidElement.className = 'bid-item';
+                            bidElement.textContent = `${bid.team} bid ${formatCurrency(bid.amount)} at ${bid.time}`;
+                            bidHistory.appendChild(bidElement);
+                        });
+                    } else {
+                        bidHistory.innerHTML = '<div class="bid-item">No bids yet</div>';
+                    }
+                    
+                    // Update team info
+                    if (data.team) {
+                        teamNameDisplay.textContent = data.team.name;
+                        teamBudget.textContent = formatCurrency(data.team.budget);
+                        teamPlayerCount.textContent = data.team.player_count;
+                        
+                        // Update players list
+                        playersList.innerHTML = '<h4>Your Players:</h4>';
+                        if (data.team.players && data.team.players.length > 0) {
+                            data.team.players.forEach(player => {
+                                const playerElement = document.createElement('div');
+                                playerElement.className = 'team-player';
+                                playerElement.textContent = `${player.name} - ${formatCurrency(player.price)}`;
+                                playersList.appendChild(playerElement);
+                            });
+                        } else {
+                            playersList.innerHTML += '<div class="team-player">No players bought yet</div>';
+                        }
+                        
+                        // Enable/disable buttons
+                        bidBtn.disabled = !data.auction_active || !data.current_player || 
+                                         data.winning_team === data.team.name || 
+                                         (data.current_bid + 500000 > data.team.budget);
+                        passBtn.disabled = !data.auction_active || !data.current_player;
+                    }
+                    
+                    // Update next players
+                    nextPlayers.innerHTML = '';
+                    if (data.next_players && data.next_players.length > 0) {
+                        data.next_players.forEach(player => {
+                            const playerElement = document.createElement('span');
+                            playerElement.className = 'next-player';
+                            playerElement.textContent = player;
+                            nextPlayers.appendChild(playerElement);
+                        });
+                    } else {
+                        nextPlayers.innerHTML = '<span class="next-player">No more players</span>';
+                    }
+                    
+                    // Update auction active state
+                    startAuctionBtn.disabled = data.auction_active;
+                    startAuctionBtn.textContent = data.auction_active ? 'Auction Running' : 'Start Auction';
+                    
+                    // Update announcements
+                    if (data.announcements && data.announcements.length > 0) {
+                        announcementDisplay.textContent = data.announcements[data.announcements.length - 1];
+                        // Flash the announcement
+                        announcementDisplay.style.backgroundColor = '#ffeb3b';
+                        setTimeout(() => {
+                            announcementDisplay.style.backgroundColor = '#fffacd';
+                        }, 1000);
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        // Event listeners
+        loginBtn.addEventListener('click', () => {
+            const teamName = teamSelect.value;
+            if (!teamName) return;
+            
+            fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ team_name: teamName }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    currentTeam = teamName;
+                    loginSection.style.display = 'none';
+                    auctionSection.style.display = 'block';
+                    
+                    // Start polling for updates every 2 seconds
+                    if (!updateInterval) {
+                        updateInterval = setInterval(updateAuctionStatus, 2000);
+                    }
+                    updateAuctionStatus();
+                } else {
+                    alert(data.message);
+                }
+            });
+        });
+
+        bidBtn.addEventListener('click', () => {
+            fetch('/auction/bid', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    updateAuctionStatus();
+                } else {
+                    alert(data.message);
+                }
+            });
+        });
+
+        passBtn.addEventListener('click', () => {
+            fetch('/auction/pass', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    updateAuctionStatus();
+                }
+            });
+        });
+
+        startAuctionBtn.addEventListener('click', () => {
+            fetch('/auction/start', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    updateAuctionStatus();
+                } else {
+                    alert(data.message);
+                }
+            });
+        });
+
+        // Handle page unload
+        window.addEventListener('beforeunload', function() {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+            fetch('/logout', { method: 'POST', keepalive: true });
+        });
+
+        // Initial setup
+        updateAuctionStatus();
+    </script>
+</body>
+</html>
+
